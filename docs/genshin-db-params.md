@@ -82,3 +82,88 @@ $response = Http::get('https://genshin-db-api.vercel.app/api/v5/characters', [
     'resultLanguage' => 'Indonesian',
 ])->json();
 ```
+
+---
+
+# API Alternatif Data Genshin Impact
+
+Berikut beberapa API lain selain `genshin-db` yang bisa digunakan untuk mengambil data karakter, senjata, artifact, dan build pemain.
+
+---
+
+## API 1: Project Amber / Yatta API
+
+Sangat lengkap untuk kalkulator damage karena menyediakan stats per level, multiplier talent, senjata, artifact, dan aset gambar.
+
+- **Base URL:** `https://gi.yatta.moe/api/v2/{lang}/`
+- **Bahasa (`{lang}`):** `en` (English), `id` (Indonesia), `jp`, `chs`, `cht`, `kr`, dll.
+- **Endpoint Utama:**
+  - Daftar semua karakter: `GET /avatar`
+  - Detail karakter (stats + talent multiplier): `GET /avatar/{id}` (contoh: `10000046` untuk Hu Tao)
+  - Daftar semua senjata: `GET /weapon`
+  - Detail senjata: `GET /weapon/{id}`
+  - Daftar semua artifact: `GET /reliquary`
+  - Detail artifact: `GET /reliquary/{id}`
+- **Aset Gambar:** `https://gi.yatta.moe/assets/UI/{iconName}.png`
+
+**Contoh Penggunaan (Laravel `Http::get`):**
+```php
+$characters = Http::get('https://gi.yatta.moe/api/v2/id/avatar')->json();
+$hutao = Http::get('https://gi.yatta.moe/api/v2/en/avatar/10000046')->json();
+```
+
+---
+
+## API 2: Enka.Network API
+
+Digunakan untuk mengambil data karakter, senjata, dan artifact yang sedang dipasang di **Character Showcase** pemain berdasarkan UID.
+
+- **Endpoint Utama:** `GET https://enka.network/api/uid/{UID}`
+- **Aset Gambar (Icon / Card):** `https://enka.network/ui/{iconName}.png`
+- **Catatan:** Wajib menyertakan header `User-Agent` saat request dari server/backend agar tidak ditolak.
+
+**Contoh Penggunaan (Laravel `Http::get`):**
+```php
+$playerData = Http::withHeaders([
+    'User-Agent' => 'CalculatorDmg/1.0',
+])->get('https://enka.network/api/uid/800000001')->json();
+```
+
+---
+
+## API 3: Hakush.in API
+
+Menyediakan data mentah karakter, senjata, artifact, dan multiplier skill/talent.
+
+- **Base URL:** `https://api.hakush.in/gi/data/`
+- **Endpoint Utama:**
+  - Daftar karakter: `GET /character.json`
+  - Detail karakter: `GET /en/character/{id}.json` (ganti `en` dengan `id` untuk bahasa Indonesia jika tersedia)
+  - Daftar senjata: `GET /weapon.json`
+  - Daftar artifact: `GET /artifact.json`
+
+**Contoh Penggunaan (JavaScript `fetch`):**
+```js
+const res = await fetch('https://api.hakush.in/gi/data/character.json');
+const characters = await res.json();
+```
+
+---
+
+## API 4: Genshin.jmp.blue (ex `api.genshin.dev`)
+
+REST API sederhana untuk data dasar karakter, senjata, dan artifact.
+
+- **Base URL:** `https://genshin.jmp.blue/`
+- **Endpoint Utama:**
+  - Daftar karakter: `GET /characters`
+  - Detail karakter: `GET /characters/{name}` (contoh: `/characters/hu-tao`)
+  - Daftar senjata: `GET /weapons`
+  - Daftar artifact: `GET /artifacts`
+- **Aset Gambar:** `https://genshin.jmp.blue/characters/{name}/icon-big` atau `/card`
+
+**Contoh Penggunaan (JavaScript `fetch`):**
+```js
+const res = await fetch('https://genshin.jmp.blue/characters/hu-tao');
+const hutao = await res.json();
+```
